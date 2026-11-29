@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拼豆图纸工作台 · 文字 / 图片转图纸</title>
+<style>
+:root{
+  --bg:#fff8f6;--bg2:#fff1ee;--card:#fff;--ink:#3b3540;--ink2:#7d7480;
+  --line:#efe3e2;--accent:#ff6f80;--accentDark:#e85468;--soft:#ffe4e8;
+  --teal:#3bb6a8;--shadow:0 10px 30px rgba(120,70,70,.08);--r:16px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg2),var(--bg) 240px);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  gap:16px;flex-wrap:wrap;padding:14px 28px;background:rgba(255,255,255,.93);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo b{font-size:19px;letter-spacing:.5px}
+.logo small{display:block;color:var(--ink2);font-size:11px}
+.mark{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;
+  grid-template-columns:repeat(2,1fr);gap:3px;padding:7px;transform:rotate(-8deg)}
+.mark i{border-radius:4px;background:var(--accent)}
+.mark i:nth-child(2){background:#ffd166}.mark i:nth-child(3){background:var(--teal)}
+.mark i:nth-child(4){background:#8f7ee7}
+.tagline{font-size:12px;color:var(--ink2);background:#fff;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+main{max-width:1460px;margin:0 auto;padding:26px}
+.layout{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.panel h2{margin:0 0 12px;font-size:15px}
+.sec{padding:16px 18px;border-bottom:1px dashed var(--line)}
+.sec:last-child{border-bottom:0}
+.side{padding:0;overflow:hidden}
+h1{font-size:24px;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 18px;font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);
+  background:#fff;color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer;font:inherit;
+  font-weight:700;transition:.18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 14px rgba(120,70,70,.1)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accentDark)}
+.btn.ghost{background:#fff}
+.btn.danger{color:#d33b4e;border-color:#ffd2d7;background:#fff7f8}
+.btn.small{padding:6px 10px;font-size:12px}
+.btn.block{width:100%;margin-top:10px}
+.segmented{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:6px}
+.segmented button{padding:8px 4px;border:1px solid var(--line);background:#fff;border-radius:9px;
+  cursor:pointer;font-size:12px;font-weight:700;color:var(--ink2)}
+.segmented button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.field{margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--ink2)}
+select,input[type=text],input[type=search],textarea{width:100%;padding:9px 11px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;color:var(--ink);font:inherit;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+.examples{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.examples button{border:1px solid #ffd2d7;background:#fff7f8;color:var(--accentDark);border-radius:999px;
+  padding:4px 9px;font-size:11px;cursor:pointer;font-weight:700}
+.gen-status{margin-top:8px;padding:8px 10px;border-radius:9px;background:#fff4e8;color:#a2600b;font-size:12px;font-weight:700}
+.gen-status::before{content:"✦";margin-right:6px;animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-source{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.ai-source img{display:block;width:100%;height:120px;object-fit:contain}
+.upload{display:block;position:relative;border:2px dashed #ffc9d0;border-radius:12px;background:#fff9fa;
+  min-height:110px;cursor:pointer;overflow:hidden}
+.upload:hover{border-color:var(--accent);background:var(--soft)}
+.upload span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--ink2);font-size:12px}
+.upload b{font-size:22px;color:var(--accent)}
+.upload img{width:100%;height:110px;object-fit:cover}
+.slider{margin-top:8px}
+.slider label{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)}
+.slider output{color:var(--accentDark);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.check{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px}
+.check input{accent-color:var(--accent)}
+.hint{font-size:11px;color:var(--ink2);margin:8px 0 0}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-height:190px;overflow-y:auto;margin-top:8px;padding-right:3px}
+.sw{aspect-ratio:1;border-radius:7px;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);position:relative}
+.sw.active{border-color:var(--ink);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+.sw::after{content:attr(data-c);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:8px;font-weight:800;color:rgba(0,0,0,.55);mix-blend-mode:multiply}
+.sw.dark::after{color:#fff;mix-blend-mode:normal}
+.selected{margin-top:8px;font-size:12px;color:var(--ink2)}
+.tools{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tools button{flex:1;padding:6px;border:1px solid var(--line);background:#fff;border-radius:8px;
+  cursor:pointer;font-size:12px;font-weight:700;color:var(--ink2)}
+.tools button.active{background:var(--soft);border-color:var(--accent);color:var(--accentDark)}
+.mini select{padding:6px;width:auto;flex:1}
+.main{display:grid;gap:16px;min-width:0}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.head h2{margin:0}
+.head p{margin:2px 0 0;color:var(--ink2);font-size:12px}
+.scroll{overflow:auto;max-height:600px;border:1px solid var(--line);border-radius:12px;background:#fcfafb;padding:10px;text-align:center}
+.scroll.short{max-height:230px}
+canvas{display:block;margin:0 auto}
+.iron-note{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);margin-top:8px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--accentDark);font-size:11px;font-weight:800}
+.outputs{margin-top:16px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);padding-bottom:9px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:7px 13px;border-radius:9px;cursor:pointer;
+  font-weight:700;color:var(--ink2);font-size:13px}
+.tabs button.active{background:var(--soft);color:var(--accentDark)}
+.body{padding-top:14px}
+.body-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.body-head p{margin:0;color:var(--ink2);font-size:12px}
+.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:#fff7f8;position:sticky;top:0;font-size:12px;color:var(--ink2)}
+.dot{display:inline-block;width:20px;height:20px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.total{background:#fff9fa;font-weight:800}
+.sheet-form{display:grid;grid-template-columns:1fr 1fr auto auto;gap:10px;align-items:end;margin-bottom:12px}
+.sheet-form label{font-size:12px;color:var(--ink2)}
+.sheet-form input,.sheet-form textarea{margin-top:4px}
+.print{border:1px dashed #d9c9c9;border-radius:12px;padding:20px;background:#fff}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#34303a;color:#fff;
+  padding:10px 17px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.2);z-index:99;font-size:13px}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){header{padding:12px 16px}main{padding:18px 13px}.side{grid-template-columns:1fr}
+  .sheet-form{grid-template-columns:1fr}.scroll{max-height:440px}}
+@media print{
+  header,.side,.preview,.iron-panel,.tabs,.body-head,.sheet-form,h1,.sub{display:none!important}
+  .outputs,.body{display:block!important;border:0;box-shadow:none;padding:0}
+  #out-blueprint,#out-boards,#out-materials{display:none!important}
+  .print{border:0;padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="mark"><i></i><i></i><i></i><i></i></div>
+    <div><b>拼豆图纸工作台</b><small>文字 / 图片 → 施工图 · 材料清单 · 打板单</small></div>
+  </div>
+  <div class="tagline">五套品牌色卡 · 标准 29×29 / 高清 58×58 / 进阶 78×78 · 标准烫</div>
+</header>
+
+<main>
+  <h1>拼豆图纸工作台</h1>
+  <p class="sub">用一句话画出卡通图案，或上传照片转成拼豆图纸。所有图纸都能导出施工图、拆分图、材料清单和打板单。</p>
+
+  <div class="layout">
+    <aside class="panel side">
+      <div class="sec">
+        <h2>① 选择生成方式</h2>
+        <div class="segmented" id="genMode" style="--n:3">
+          <button data-gen="text" class="active">文字描述</button>
+          <button data-gen="ai">AI 精细生成</button>
+          <button data-gen="image">上传图片</button>
+        </div>
+
+        <div id="textPanel" style="margin-top:12px">
+          <div class="field">描述你想要的图案</div>
+          <textarea id="prompt" rows="3" placeholder="例如：一只金毛小狗正面微笑眼睛大">一只金毛小狗正面微笑眼睛大</textarea>
+          <div class="examples">
+            <button data-p="一只金毛小狗正面微笑眼睛大">金毛小狗</button>
+            <button data-p="粉色小猫大眼睛微笑">粉色小猫</button>
+            <button data-p="白色兔子大眼睛">白兔</button>
+            <button data-p="红色爱心">爱心</button>
+            <button data-p="蓝色星星">星星</button>
+            <button data-p="黄色笑脸微笑">笑脸</button>
+            <button data-p="橙色小狐狸大眼睛">小狐狸</button>
+            <button data-p="绿色青蛙微笑">青蛙</button>
+          </div>
+          <button id="genTextBtn" class="btn primary block">✦ 生成卡通图纸</button>
+          <div id="genStatus" class="gen-status hidden">正在理解描述并绘制图案…</div>
+          <p class="hint">支持动物、爱心、星星、花朵、太阳、笑脸等；可写颜色（金毛/粉色/蓝色…）和特征（大眼睛/微笑/腮红）。</p>
+        </div>
+
+        <div id="aiPanel" class="hidden" style="margin-top:12px">
+          <div class="field">描述图案（AI 生成精细像素图）</div>
+          <textarea id="aiPrompt" rows="3" placeholder="例如：一只卡通风格的企鹅，8-bit像素艺术风格，圆润可爱">一只卡通风格的企鹅，采用8-bit像素艺术风格绘制，圆润可爱，黑白配色，橙色嘴和脚</textarea>
+          <div class="examples">
+            <button data-aip="一只卡通风格的企鹅，8-bit像素艺术风格，圆润可爱">像素企鹅</button>
+            <button data-aip="一只金毛小狗，8-bit像素艺术风格，正面微笑大眼睛">像素金毛</button>
+            <button data-aip="一只粉色小猫，8-bit像素艺术风格，大眼睛微笑">像素小猫</button>
+            <button data-aip="一只柴犬，8-bit像素艺术风格，可爱呆萌">像素柴犬</button>
+          </div>
+          <button id="aiGenBtn" class="btn primary block">✦ AI 生成并转图纸</button>
+          <div id="aiStatus" class="gen-status hidden">正在调用 AI 生成像素图，约需 30 秒…</div>
+          <p class="hint">AI 按描述生成精细像素图（需联网+已配置密钥），生成后自动转成拼豆图纸。建议用高清 58×58 或进阶 78×78。</p>
+          <div id="aiSource" class="ai-source hidden"><img id="aiThumb" alt="AI 生成图"></div>
+        </div>
+
+        <div id="imagePanel" class="hidden" style="margin-top:12px">
+          <label class="upload">
+            <input type="file" id="imageInput" accept="image/*" hidden>
+            <span><b>＋</b>点击选择照片<div>支持 JPG / PNG / WEBP，自动居中正方形裁切</div></span>
+            <img id="sourceThumb" alt="预览" hidden>
+          </label>
+          <div class="slider"><label>亮度 <output id="brightnessOut">0</output></label><input type="range" id="brightness" min="-100" max="100" value="0"></div>
+          <div class="slider"><label>对比度 <output id="contrastOut">0</output></label><input type="range" id="contrast" min="-100" max="100" value="0"></div>
+          <div class="slider"><label>饱和度 <output id="saturationOut">0</output></label><input type="range" id="saturation" min="-100" max="100" value="0"></div>
+          <label class="check"><input type="checkbox" id="dither"> 抖动处理（过渡更自然）</label>
+          <button id="convertBtn" class="btn primary block" disabled>生成像素图</button>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h2>② 图纸设置</h2>
+        <div class="field">拼豆品牌</div>
+        <select id="brandSelect"></select>
+        <div class="field">版本</div>
+        <div class="segmented" id="modeGroup" style="--n:3">
+          <button data-mode="standard" class="active">标准 29×29</button>
+          <button data-mode="hd">高清 58×58</button>
+          <button data-mode="pro">进阶 78×78</button>
+        </div>
+        <div class="field">熨烫方式</div>
+        <div class="iron-note"><span class="pill">标准烫</span><span>半平整、保留轻微颗粒感，最常用</span></div>
+        <label class="check"><input type="checkbox" id="showCodes" checked> 施工图显示色号</label>
+      </div>
+
+      <div class="sec">
+        <h2>③ 色卡与精修</h2>
+        <input type="search" id="colorSearch" placeholder="搜索色号或颜色名">
+        <div id="paletteGrid" class="palette"></div>
+        <div id="selectedColorInfo" class="selected"></div>
+        <div class="tools">
+          <button class="active" data-tool="paint">画笔</button>
+          <button data-tool="picker">吸管</button>
+          <button data-tool="eraser">橡皮</button>
+        </div>
+        <div class="tools mini">
+          <select id="brushSize"><option value="1">1 格</option><option value="2">2 格</option><option value="3">3 格</option></select>
+          <button id="undoBtn" class="btn ghost small">撤销</button>
+          <button id="clearBtn" class="btn danger small">清空</button>
+        </div>
+        <p class="hint">在图纸上点击或拖动即可逐格换色。</p>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="panel preview">
+        <div class="head">
+          <div><h2>像素图预览 <span id="gridInfo" class="muted"></span></h2><p>点击格子换色，拖动可连续绘制</p></div>
+          <button id="exportPixelBtn" class="btn ghost small">导出 PNG</button>
+        </div>
+        <div class="scroll"><canvas id="pixelCanvas" width="580" height="580"></canvas></div>
+      </div>
+
+      <div class="panel iron-panel">
+        <div class="head"><div><h2>标准烫效果预览</h2><p>珠粒边缘融合、表面半平整，适合大多数作品</p></div><span class="pill">标准烫</span></div>
+        <div class="scroll short"><canvas id="ironCanvas" width="580" height="180"></canvas></div>
+      </div>
+
+      <div class="panel outputs">
+        <div class="tabs">
+          <button class="active" data-out="blueprint">施工图</button>
+          <button data-out="boards">钉板拆分图</button>
+          <button data-out="materials">材料清单</button>
+          <button data-out="sheet">商家打板单</button>
+        </div>
+
+        <div class="body" id="out-blueprint">
+          <div class="body-head"><p>带坐标刻度与色号标注，可直接对照钉板施工。</p><button id="exportBlueprintBtn" class="btn ghost small">导出施工图 PNG</button></div>
+          <div class="scroll"><canvas id="blueprintCanvas"></canvas></div>
+        </div>
+
+        <div class="body hidden" id="out-boards">
+          <div class="body-head"><p>标准版 1 块 29×29；高清版 4 块 29×29；进阶版 9 块 26×26。</p><button id="exportBoardsBtn" class="btn ghost small">导出拆分图 PNG</button></div>
+          <div class="scroll"><canvas id="boardCanvas"></canvas></div>
+        </div>
+
+        <div class="body hidden" id="out-materials">
+          <div class="body-head"><p id="materialSummary"></p><button id="exportMaterialBtn" class="btn ghost small">导出 CSV</button></div>
+          <div class="scroll" style="text-align:left">
+            <table id="materialTable"><thead><tr><th>色块</th><th>色号</th><th>颜色</th><th>数量</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+
+        <div class="body hidden" id="out-sheet">
+          <div class="sheet-form">
+            <label>项目名称<input type="text" id="sheetName" placeholder="例如：金毛小狗"></label>
+            <label>备注<textarea id="sheetNote" rows="2" placeholder="选填"></textarea></label>
+            <button id="buildSheetBtn" class="btn primary">生成打板单</button>
+            <button id="printSheetBtn" class="btn ghost">打印 / PDF</button>
+          </div>
+          <div id="printSheet" class="print"><div style="text-align:center;color:var(--ink2);padding:30px">点击「生成打板单」预览</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ========== 色卡数据 ========== */
+var BASE=[
+ {n:'白色',h:'#FFFFFF'},{n:'米白',h:'#F5F0E6'},{n:'浅灰',h:'#D9D9D9'},{n:'中灰',h:'#A6A6A6'},
+ {n:'深灰',h:'#666666'},{n:'黑色',h:'#1A1A1A'},{n:'浅粉',h:'#FFD6E0'},{n:'粉红',h:'#FF9EB5'},
+ {n:'玫红',h:'#F06292'},{n:'深玫红',h:'#C2185B'},{n:'浅红',h:'#FF8A80'},{n:'红色',h:'#E53935'},
+ {n:'深红',h:'#B71C1C'},{n:'橘红',h:'#FF7043'},{n:'橙色',h:'#FB8C00'},{n:'浅橙',h:'#FFB74D'},
+ {n:'奶黄',h:'#FFE082'},{n:'黄色',h:'#FDD835'},{n:'金黄',h:'#F9A825'},{n:'浅绿',h:'#C8E6C9'},
+ {n:'嫩绿',h:'#81C784'},{n:'绿色',h:'#43A047'},{n:'深绿',h:'#2E7D32'},{n:'墨绿',h:'#1B5E20'},
+ {n:'薄荷',h:'#B2DFDB'},{n:'青绿',h:'#26A69A'},{n:'湖蓝',h:'#80DEEA'},{n:'浅蓝',h:'#81D4FA'},
+ {n:'蓝色',h:'#29B6F6'},{n:'天蓝',h:'#1E88E5'},{n:'深蓝',h:'#1565C0'},{n:'藏青',h:'#0D47A1'},
+ {n:'浅紫',h:'#D1C4E9'},{n:'紫色',h:'#9575CD'},{n:'深紫',h:'#5E35B1'},{n:'葡萄紫',h:'#4527A0'},
+ {n:'肉色',h:'#FFCCBC'},{n:'肤粉',h:'#F4A582'},{n:'棕色',h:'#8D6E63'},{n:'深棕',h:'#5D4037'},
+ {n:'咖啡',h:'#3E2723'},{n:'浅棕',h:'#D7CCC8'},{n:'银色',h:'#CFD8DC'},{n:'金色',h:'#FFD54F'},
+ {n:'荧光绿',h:'#76FF03'},{n:'荧光粉',h:'#FF4081'},{n:'荧光蓝',h:'#18FFFF'},{n:'藕荷',h:'#CE93D8'}
+];
+var BRANDS=[
+ {k:'mard',l:'MARD',p:'M',o:{}},
+ {k:'mixiwo',l:'咪小窝',p:'W',o:{5:'#222222',16:'#FFA726',29:'#03A9F4',34:'#8E24AA'}},
+ {k:'artkal',l:'Artkal',p:'C',o:{11:'#EF5350',22:'#388E3C',30:'#1976D2',35:'#512DA8'}},
+ {k:'hama',l:'Hama',p:'H',o:{12:'#D32F2F',18:'#FBC02D',27:'#4DD0E1',33:'#B39DDB'}},
+ {k:'manman',l:'漫漫',p:'N',o:{14:'#FF5722',23:'#00897B',31:'#1E88E5',36:'#4527A0'}}
+];
+var PALETTES={};
+BRANDS.forEach(function(b){
+  PALETTES[b.k]=BASE.map(function(c,i){
+    var n=i+1;
+    return {code:b.p+(n<10?'0'+n:''+n),name:c.n,hex:b.o[i]||c.h};
+  });
+});
+function getPalette(k){return PALETTES[k]||PALETTES.mard;}
+
+/* ========== 状态与工具 ========== */
+var state={brand:'mard',mode:'standard',size:29,showCodes:true,tool:'paint',brush:1,
+  selected:11,grid:null,image:null,history:[],paletteRgb:[]};
+
+function $(id){return document.getElementById(id);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.add('hidden');},2300);}
+function pad(n){return n<10?'0'+n:''+n;}
+function fmt(ts){var d=new Date(ts);return isNaN(d.getTime())?'-':d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
+function download(href,name){var a=document.createElement('a');a.href=href;a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function csv(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+function hexRgb(hex){var h=String(hex).replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return {r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16)};}
+function rgbHex(r,g,b){return '#'+[r,g,b].map(function(v){var s=Math.max(0,Math.min(255,Math.round(v))).toString(16);return s.length<2?'0'+s:s;}).join('');}
+function blend(hex,target,t){var c=hexRgb(hex),d=hexRgb(target);return rgbHex(c.r+(d.r-c.r)*t,c.g+(d.g-c.g)*t,c.b+(d.b-c.b)*t);}
+function lum(hex){var c=hexRgb(hex);return (0.299*c.r+0.587*c.g+0.114*c.b)/255;}
+function dist(r,g,b,c){var dr=r-c.r,dg=g-c.g,db=b-c.b;return dr*dr*.30+dg*dg*.59+db*db*.11;}
+function nearest(r,g,b,rgbs){var best=0,bd=Infinity;for(var i=0;i<rgbs.length;i++){var d=dist(r,g,b,rgbs[i]);if(d<bd){bd=d;best=i;}}return best;}
+function labelBrand(k){var b=BRANDS.filter(function(x){return x.k===k;})[0];return b?b.l:k;}
+function hasDrawing(){return !!state.grid&&state.grid.cells.some(function(c){return c!=null;});}
+function pushUndo(){if(!state.grid)return;state.history.push({w:state.grid.w,h:state.grid.h,cells:state.grid.cells.slice()});if(state.history.length>40)state.history.shift();}
+function undo(){var p=state.history.pop();if(!p){toast('没有可撤销的操作');return;}state.grid={w:p.w,h:p.h,cells:p.cells.slice()};renderAll();}
+function roundRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+/* ========== 文字描述 → 卡通图案引擎（可爱风格） ========== */
+/* 风格目标：圆润大脸 + 黑亮大眼带高光 + 小巧嘴 + 粉腮红 + 柔和马卡龙配色 + 干净深色描边 */
+var KIND_RULES=[
+ {re:/熊猫|panda/,k:'panda',l:'熊猫'},
+ {re:/小猪|猪|pig/,k:'pig',l:'小猪'},
+ {re:/狗|小狗|金毛|柴犬|柯基|犬|dog/,k:'dog',l:'小狗'},
+ {re:/猫|猫咪|小猫|cat/,k:'cat',l:'小猫'},
+ {re:/兔|兔子|bunny|rabbit/,k:'rabbit',l:'兔子'},
+ {re:/熊|bear/,k:'bear',l:'小熊'},
+ {re:/狐|fox/,k:'fox',l:'狐狸'},
+ {re:/青蛙|蛙|frog/,k:'frog',l:'青蛙'},
+ {re:/鸭|duck/,k:'duck',l:'小鸭'},
+ {re:/鸡|chick/,k:'chick',l:'小鸡'},
+ {re:/鸟|小鸟|bird/,k:'bird',l:'小鸟'},
+ {re:/鱼|小鱼|fish/,k:'fish',l:'小鱼'},
+ {re:/爱心|心形|heart/,k:'heart',l:'爱心'},
+ {re:/星|star/,k:'star',l:'星星'},
+ {re:/花|花朵|小花|flower/,k:'flower',l:'花朵'},
+ {re:/太阳|阳光|sun/,k:'sun',l:'太阳'},
+ {re:/微笑|笑脸|开心|smile/,k:'smile',l:'笑脸'}
+];
+var COLOR_RULES=[
+ {re:/金毛|金黄|金色|黄金/,h:'#F6C177'},{re:/粉|桃/,h:'#FFB6C8'},
+ {re:/白/,h:'#FFF8F0'},{re:/黑/,h:'#4A3A35'},{re:/蓝|海/,h:'#9AD9F0'},
+ {re:/绿|青/,h:'#A8D8A8'},{re:/棕|褐|巧克力/,h:'#C89B7B'},{re:/灰/,h:'#C7C7C7'},
+ {re:/橘|橙/,h:'#FFB067'},{re:/紫/,h:'#C9A7E8'},{re:/红/,h:'#FF8A8A'},
+ {re:/黄/,h:'#FFE082'}
+];
+var DEFAULT_COLOR={dog:'#F6C177',cat:'#FFCBA4',rabbit:'#FFF0F5',bear:'#C89B7B',fox:'#FFB067',
+  panda:'#FFFFFF',frog:'#A8D8A8',bird:'#9AD9F0',fish:'#FFAB91',heart:'#FFB6C8',
+  star:'#FFE082',flower:'#F8BBD0',sun:'#FFE082',smile:'#FFE082',
+  pig:'#FFC1CC',duck:'#FFE082',chick:'#FFE9A0'};
+
+function detectKind(text){
+  for(var i=0;i<KIND_RULES.length;i++)if(KIND_RULES[i].re.test(text))return KIND_RULES[i];
+  return {k:'smile',l:'笑脸'};
+}
+function detectColor(text,kind){
+  for(var i=0;i<COLOR_RULES.length;i++)if(COLOR_RULES[i].re.test(text))return COLOR_RULES[i].h;
+  return DEFAULT_COLOR[kind]||'#F6C177';
+}
+function sgNew(){return new Array(29*29).fill('.');}
+function sgSet(sg,x,y,s){x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<29&&y<29)sg[y*29+x]=s;}
+function sgEllipse(sg,cx,cy,rx,ry,s){for(var y=Math.floor(cy-ry);y<=Math.ceil(cy+ry);y++)for(var x=Math.floor(cx-rx);x<=Math.ceil(cx+rx);x++){var dx=(x-cx)/rx,dy=(y-cy)/ry;if(dx*dx+dy*dy<=1)sgSet(sg,x,y,s);}}
+/* 带描边的圆润块面 */
+function sgDisc(sg,cx,cy,rx,ry,fill,edge){if(edge)sgEllipse(sg,cx,cy,rx+.8,ry+.8,edge);sgEllipse(sg,cx,cy,rx,ry,fill);}
+function sgLineH(sg,x1,x2,y,s){for(var x=Math.round(x1);x<=Math.round(x2);x++)sgSet(sg,x,Math.round(y),s);}
+function sgLine(sg,x0,y0,x1,y1,s){
+  x0=Math.round(x0);y0=Math.round(y0);x1=Math.round(x1);y1=Math.round(y1);
+  var dx=Math.abs(x1-x0),dy=Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1,err=dx-dy;
+  while(true){sgSet(sg,x0,y0,s);if(x0===x1&&y0===y1)break;var e2=2*err;if(e2>-dy){err-=dy;x0+=sx;}if(e2<dx){err+=dx;y0+=sy;}}
+}
+function sgTriangle(sg,a,b,c,s){
+  sgLine(sg,a[0],a[1],b[0],b[1],s);sgLine(sg,b[0],b[1],c[0],c[1],s);sgLine(sg,c[0],c[1],a[0],a[1],s);
+  var ys=[a[1],b[1],c[1]].sort(function(p,q){return p-q;});
+  for(var y=Math.max(0,Math.ceil(ys[0]));y<=Math.min(28,Math.floor(ys[2]));y++){
+    var xs=[];var pts=[a,b,c];
+    for(var i=0;i<3;i++){var p=pts[i],q=pts[(i+1)%3];if((p[1]<=y&&q[1]>y)||(q[1]<=y&&p[1]>y))xs.push(p[0]+(y-p[1])/(q[1]-p[1])*(q[0]-p[0]));}
+    xs.sort(function(p,q){return p-q;});if(xs.length>=2)sgLineH(sg,xs[0],xs[1],y,s);
+  }
+}
+function sgSmile(sg,cx,cy,rx,ry,s){for(var x=cx-rx;x<=cx+rx;x++){var d=(x-cx)/rx;var y=cy+ry*Math.sqrt(Math.max(0,1-d*d));sgSet(sg,x,y,s);}}
+/* 黑亮大眼 + 双高光点，更有神 */
+function sgEye(sg,x,y,rx,ry){
+  sgEllipse(sg,x,y,rx,ry,'E');
+  sgEllipse(sg,x-rx*.38,y-ry*.40,Math.max(1.1,rx*.5),Math.max(1.1,ry*.42),'W');
+  sgSet(sg,x+rx*.45,y+ry*.45,'W');
+}
+function sgBlush(sg,x,y){sgEllipse(sg,x,y,2,1.2,'P');}
+function sgPattern(sg,rows,sym){
+  var w=rows[0].length,h=rows.length,f=Math.max(1,Math.floor(25/Math.max(w,h)));
+  var ox=Math.floor((29-w*f)/2),oy=Math.floor((29-h*f)/2);
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++)if(rows[y][x]!=='.'){
+    for(var dy=0;dy<f;dy++)for(var dx=0;dx<f;dx++)sgSet(sg,ox+x*f+dx,oy+y*f+dy,sym);
+  }
+}
+var PATTERNS={
+ heart:['..XX...XX..','.XXXX.XXXX.','XXXXXXXXXXX','XXXXXXXXXXX','.XXXXXXXXX.','..XXXXXXX..','...XXXXX...','....XXX....','.....X.....'],
+ star:['.....X.....','....XXX....','....XXX....','XXXXXXXXXXX','.XXXXXXXXX.','..XXXXXXX..','..XXXXXXX..','.XXX...XXX.','XXX.....XXX']
+};
+
+function symbolHex(s,main){
+  var m={'.':null,
+    A:main,                          /* 主体色 */
+    B:blend(main,'#FFFFFF',.38),     /* 浅色区域 */
+    C:blend(main,'#3E2723',.32),     /* 深色耳朵/阴影 */
+    L:blend(main,'#FFFFFF',.62),     /* 浅浅的口鼻部 */
+    O:'#6D4C41',                     /* 柔和深棕描边 */
+    E:'#2E241F',                     /* 眼睛 */
+    W:'#FFFFFF',                     /* 高光 */
+    P:'#FFAFC6',                     /* 腮红 */
+    N:'#5D4037',                     /* 鼻子 */
+    M:'#6D4C41',                     /* 嘴巴 */
+    R:'#FFC2D1',                     /* 耳内粉 */
+    Y:'#FFD86B',                     /* 喙/黄色 */
+    G:'#8FD19E',                     /* 绿色 */
+    H:'#FFFFFF'};
+  return m[s];
+}
+function buildCartoon(text){
+  var kind=detectKind(text),main=detectColor(text,kind.k);
+  var big=/大眼|眼睛大|大大的眼/.test(text),blush=!/无腮红|不要腮红/.test(text);
+  var closed=/闭眼|眯眼/.test(text);
+  var sg=sgNew(),er=big?3:2.5;
+  function eyes(x1,x2,y){if(closed){sgSmile(sg,x1,y,2,1,'E');sgSmile(sg,x2,y,2,1,'E');}else{sgEye(sg,x1,y,er,er+0.5);sgEye(sg,x2,y,er,er+0.5);}}
+  if(kind.k==='dog'){
+    /* 垂耳 + 圆脸 + 浅口鼻，参考金毛图 */
+    sgDisc(sg,5,14,3.5,8,'C','O');sgDisc(sg,23,14,3.5,8,'C','O');
+    sgEllipse(sg,5.5,15,1.8,5,'R');sgEllipse(sg,22.5,15,1.8,5,'R');
+    sgDisc(sg,14,17,10,9,'A','O');
+    sgEllipse(sg,14,21,5,3.5,'L');
+    eyes(10,18,15);
+    sgEllipse(sg,14,20,2,1.5,'N');
+    sgSmile(sg,14,22,2.5,1.5,'M');
+    if(blush){sgBlush(sg,8,19);sgBlush(sg,20,19);}
+  }else if(kind.k==='cat'){
+    sgTriangle(sg,[5,13],[9,3],[14,13],'C');sgTriangle(sg,[15,13],[20,3],[24,13],'C');
+    sgTriangle(sg,[7,12],[9,6],[12,12],'R');sgTriangle(sg,[17,12],[20,6],[22,12],'R');
+    sgDisc(sg,14,17,10,9,'A','O');
+    eyes(10,18,15);
+    sgTriangle(sg,[13,19],[16,19],[14.5,21],'P');
+    sgLine(sg,12,21,13.5,22,'M');sgLine(sg,13.5,22,14.5,21,'M');
+    sgLine(sg,14.5,21,15.5,22,'M');sgLine(sg,15.5,22,17,21,'M');
+    sgLineH(sg,4,8,20,'O');sgLineH(sg,4,8,22,'O');sgLineH(sg,20,24,20,'O');sgLineH(sg,20,24,22,'O');
+    if(blush){sgBlush(sg,7,19);sgBlush(sg,21,19);}
+  }else if(kind.k==='rabbit'){
+    sgDisc(sg,10,8,2.8,8,'C','O');sgDisc(sg,19,8,2.8,8,'C','O');
+    sgEllipse(sg,10,8,1.3,6,'R');sgEllipse(sg,19,8,1.3,6,'R');
+    sgDisc(sg,14,18,9.5,8.5,'A','O');
+    eyes(10,18,16);
+    sgTriangle(sg,[13,20],[15,20],[14,21.5],'P');
+    sgLine(sg,12,22,14,23,'M');sgLine(sg,14,23,16,22,'M');
+    if(blush){sgBlush(sg,7,20);sgBlush(sg,21,20);}
+  }else if(kind.k==='bear'){
+    sgDisc(sg,7,10,3.5,3.5,'C','O');sgDisc(sg,21,10,3.5,3.5,'C','O');
+    sgEllipse(sg,7,10,1.8,1.8,'R');sgEllipse(sg,21,10,1.8,1.8,'R');
+    sgDisc(sg,14,17,10,9,'A','O');
+    sgEllipse(sg,14,21,5,3.5,'L');
+    eyes(10,18,15);
+    sgEllipse(sg,14,20,2,1.5,'N');sgSmile(sg,14,22,2.5,1.5,'M');
+    if(blush){sgBlush(sg,8,19);sgBlush(sg,20,19);}
+  }else if(kind.k==='panda'){
+    sgDisc(sg,7,9,3.5,3.5,'E');sgDisc(sg,21,9,3.5,3.5,'E');
+    sgDisc(sg,14,17,10,9,'W','O');
+    sgEllipse(sg,10,15,3.2,3.8,'E');sgEllipse(sg,18,15,3.2,3.8,'E');
+    sgEllipse(sg,10,15,1.6,1.9,'W');sgEllipse(sg,18,15,1.6,1.9,'W');
+    sgEllipse(sg,10,15,.8,1,'E');sgEllipse(sg,18,15,.8,1,'E');
+    sgEllipse(sg,14,20,2,1.5,'E');sgSmile(sg,14,22,2.5,1.5,'M');
+    if(blush){sgBlush(sg,7,19);sgBlush(sg,21,19);}
+  }else if(kind.k==='fox'){
+    sgTriangle(sg,[5,13],[9,3],[14,13],'C');sgTriangle(sg,[15,13],[20,3],[24,13],'C');
+    sgTriangle(sg,[7,12],[9,6],[12,12],'R');sgTriangle(sg,[17,12],[20,6],[22,12],'R');
+    sgDisc(sg,14,17,10,9,'A','O');
+    sgEllipse(sg,9,20,4,3,'W');sgEllipse(sg,19,20,4,3,'W');sgEllipse(sg,14,22,5,2.5,'W');
+    eyes(10,18,15);
+    sgEllipse(sg,14,20,2,1.5,'N');sgSmile(sg,14,22,2.5,1.5,'M');
+    if(blush){sgBlush(sg,7,19);sgBlush(sg,21,19);}
+  }else if(kind.k==='pig'){
+    sgTriangle(sg,[6,11],[8,5],[13,11],'C');sgTriangle(sg,[16,11],[21,5],[23,11],'C');
+    sgTriangle(sg,[8,10],[9,7],[11,10],'R');sgTriangle(sg,[18,10],[20,7],[21,10],'R');
+    sgDisc(sg,14,17,10,9,'A','O');
+    eyes(10,18,14);
+    sgEllipse(sg,14,20,5,3.5,'B');
+    sgEllipse(sg,12,20,1,1.4,'N');sgEllipse(sg,16,20,1,1.4,'N');
+    if(blush){sgBlush(sg,7,18);sgBlush(sg,21,18);}
+  }else if(kind.k==='duck'){
+    sgDisc(sg,14,16,10,9,'A','O');
+    sgLine(sg,14,6,16,3,'A');sgLine(sg,16,3,18,5,'A');
+    eyes(10,18,14);
+    sgEllipse(sg,14,21,5,2.5,'Y');sgLineH(sg,10,18,22,'O');
+    if(blush){sgBlush(sg,7,18);sgBlush(sg,21,18);}
+  }else if(kind.k==='chick'){
+    sgDisc(sg,14,17,10,10,'A','O');
+    eyes(10,18,15);
+    sgTriangle(sg,[12,20],[16,20],[14,23],'Y');
+    sgEllipse(sg,4,18,2,3,'B');sgEllipse(sg,24,18,2,3,'B');
+    if(blush){sgBlush(sg,7,19);sgBlush(sg,21,19);}
+  }else if(kind.k==='frog'){
+    sgDisc(sg,9,9,4,4,'A','O');sgDisc(sg,19,9,4,4,'A','O');
+    sgEllipse(sg,9,9,2.5,2.5,'W');sgEllipse(sg,19,9,2.5,2.5,'W');
+    sgEllipse(sg,9,9,1.6,1.8,'E');sgEllipse(sg,19,9,1.6,1.8,'E');
+    sgEllipse(sg,9.5,8.5,.8,.8,'W');sgEllipse(sg,19.5,8.5,.8,.8,'W');
+    sgDisc(sg,14,18,10,8,'A','O');
+    sgSmile(sg,14,19,7,4,'M');
+    if(blush){sgBlush(sg,7,19);sgBlush(sg,21,19);}
+  }else if(kind.k==='bird'){
+    sgDisc(sg,15,18,9,8,'A','O');sgDisc(sg,10,11,5,5,'A','O');
+    sgTriangle(sg,[5,11],[1,13],[5,15],'Y');
+    sgEye(sg,9,10,er,er+0.5);
+    sgEllipse(sg,16,18,4,3,'B');sgLine(sg,23,16,27,12,'C');sgLine(sg,23,19,27,21,'C');
+    sgLineH(sg,13,19,26,'O');
+    if(blush)sgBlush(sg,6,13);
+  }else if(kind.k==='fish'){
+    sgDisc(sg,13,16,9,7,'A','O');
+    sgTriangle(sg,[20,16],[27,10],[27,22],'C');
+    sgTriangle(sg,[11,10],[15,5],[18,10],'C');
+    sgEye(sg,8,14,er,er+0.5);
+    sgSmile(sg,10,18,4,2,'M');
+    if(blush)sgBlush(sg,6,17);
+  }else if(kind.k==='heart'){sgPattern(sg,PATTERNS.heart,'A');sgEllipse(sg,9,11,2,2,'W');}
+  else if(kind.k==='star'){sgPattern(sg,PATTERNS.star,'A');sgEllipse(sg,12,12,2,2,'W');}
+  else if(kind.k==='flower'){
+    for(var i=0;i<6;i++){var a=i*Math.PI/3;sgDisc(sg,14+6*Math.cos(a),14+6*Math.sin(a),3.6,3.6,'A','O');}
+    sgEllipse(sg,14,14,4,4,'Y');sgEllipse(sg,13,13,1,1,'W');sgEllipse(sg,16,15,1,1,'W');
+  }else if(kind.k==='sun'){
+    sgEllipse(sg,14,14,7,7,'Y');
+    for(var j=0;j<12;j++){var b=j*Math.PI/6;sgLine(sg,14+9*Math.cos(b),14+9*Math.sin(b),14+12*Math.cos(b),14+12*Math.sin(b),'Y');}
+    sgEye(sg,11,12,1.4,1.4);sgEye(sg,17,12,1.4,1.4);sgSmile(sg,14,16,3,2,'M');
+    if(blush){sgBlush(sg,8,16);sgBlush(sg,20,16);}
+  }else{
+    sgDisc(sg,14,16,10,10,'Y','O');
+    eyes(10,18,14);
+    sgSmile(sg,14,20,5,3,'M');
+    if(blush){sgBlush(sg,6,18);sgBlush(sg,22,18);}
+  }
+  var cache={};
+  return sg.map(function(s){
+    if(s==='.')return null;
+    if(!(s in cache)){var h=symbolHex(s,main);var c=hexRgb(h);cache[s]=nearest(c.r,c.g,c.b,state.paletteRgb);}
+    return cache[s];
+  });
+}
+function scaleCells(base,size){
+  var out=new Array(size*size);
+  for(var y=0;y<size;y++)for(var x=0;x<size;x++){
+    var bx=Math.floor(x/size*29),by=Math.floor(y/size*29);
+    out[y*size+x]=base[by*29+bx];
+  }
+  return out;
+}
+function generateFromText(text,announce){
+  var cells=scaleCells(buildCartoon(text),state.size);
+  state.grid={w:state.size,h:state.size,cells:cells};state.history=[];renderAll();
+  $('sheetName').value=detectKind(text).l+'图纸';
+  if(announce)toast('已生成：'+detectKind(text).l+'图纸');
+}
+
+/* ========== 图片转像素 ========== */
+function convertImage(){
+  if(!state.image){toast('请先上传照片');return;}
+  var size=state.size,cv=document.createElement('canvas');cv.width=size;cv.height=size;
+  var ctx=cv.getContext('2d',{willReadFrequently:true});
+  var b=+$('brightness').value,c=+$('contrast').value,s=+$('saturation').value;
+  ctx.filter='brightness('+(1+b/100)+') contrast('+(1+c/100)+') saturate('+(1+s/100)+')';
+  var img=state.image,scale=Math.max(size/img.width,size/img.height),sw=size/scale,sh=size/scale;
+  ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,0,0,size,size);
+  var data=ctx.getImageData(0,0,size,size),rgbs=state.paletteRgb,cells=new Array(size*size).fill(null);
+  if(!$('dither').checked){
+    for(var i=0;i<size*size;i++){var p=i*4;if(data.data[p+3]<128)continue;cells[i]=nearest(data.data[p],data.data[p+1],data.data[p+2],rgbs);}
+  }else{
+    var buf=new Float32Array(size*size*3);
+    for(var j=0;j<size*size;j++){buf[j*3]=data.data[j*4];buf[j*3+1]=data.data[j*4+1];buf[j*3+2]=data.data[j*4+2];}
+    function put(x,y,er,eg,eb,f){if(x<0||x>=size||y<0||y>=size)return;var k=(y*size+x)*3;buf[k]+=er*f;buf[k+1]+=eg*f;buf[k+2]+=eb*f;}
+    for(var y=0;y<size;y++)for(var x=0;x<size;x++){
+      var idx=y*size+x;if(data.data[idx*4+3]<128)continue;
+      var k=idx*3,r=clamp(buf[k]),g=clamp(buf[k+1]),bl=clamp(buf[k+2]);
+      cells[idx]=nearest(r,g,bl,rgbs);var t=rgbs[cells[idx]];
+      var er=r-t.r,eg=g-t.g,eb=bl-t.b;
+      put(x+1,y,er,eg,eb,7/16);put(x-1,y+1,er,eg,eb,3/16);put(x,y+1,er,eg,eb,5/16);put(x+1,y+1,er,eg,eb,1/16);
+    }
+  }
+  state.grid={w:size,h:size,cells:cells};state.history=[];renderAll();toast('已生成 '+size+'×'+size+' 像素图');
+}
+function clamp(v){return Math.max(0,Math.min(255,v));}
+
+/* ========== 渲染 ========== */
+function renderPalette(filter){
+  var p=getPalette(state.brand),q=(filter||'').trim().toLowerCase();
+  $('paletteGrid').innerHTML=p.map(function(c,i){
+    if(q&&c.code.toLowerCase().indexOf(q)<0&&c.name.indexOf(q)<0)return '';
+    var cls='sw'+(i===state.selected?' active':'')+(lum(c.hex)<.42?' dark':'');
+    return '<button class="'+cls+'" style="background:'+c.hex+'" data-i="'+i+'" data-c="'+esc(c.code.slice(1))+'" title="'+c.code+' '+esc(c.name)+'"></button>';
+  }).join('');
+  $$('#paletteGrid .sw').forEach(function(sw){
+    sw.addEventListener('click',function(){state.selected=+sw.dataset.i;state.tool='paint';
+      $$('.tools [data-tool]').forEach(function(b){b.classList.toggle('active',b.dataset.tool==='paint');});
+      renderPalette($('colorSearch').value);updateSel();});
+  });
+  updateSel();
+}
+function updateSel(){var c=getPalette(state.brand)[state.selected];$('selectedColorInfo').innerHTML='当前：<strong>'+c.code+' · '+esc(c.name)+'</strong> '+c.hex;}
+
+function renderPixel(){
+  var cv=$('pixelCanvas'),p=getPalette(state.brand),w=state.grid.w,h=state.grid.h,N=580;
+  cv.width=N;cv.height=N;var ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,N,N);
+  var cell=N/w;
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+    var idx=state.grid.cells[y*w+x],px=x*cell,py=y*cell;
+    if(idx==null){ctx.fillStyle='#f7f5f6';ctx.fillRect(px,py,cell,cell);}
+    else{ctx.fillStyle=p[idx].hex;ctx.beginPath();ctx.arc(px+cell/2,py+cell/2,cell*.43,0,Math.PI*2);ctx.fill();}
+  }
+  ctx.strokeStyle='rgba(0,0,0,.05)';ctx.lineWidth=.5;
+  for(var i=0;i<=w;i++){ctx.beginPath();ctx.moveTo(i*cell,0);ctx.lineTo(i*cell,N);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*cell);ctx.lineTo(N,i*cell);ctx.stroke();}
+  $('gridInfo').textContent=w+' × '+h+'　·　'+state.grid.cells.filter(function(c){return c!=null;}).length+' 颗';
+}
+function renderIron(){
+  var cv=$('ironCanvas');cv.width=580;cv.height=180;var ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,580,180);
+  var n=14,cell=12,ox=18,oy=16,gw=state.grid.w,gh=state.grid.h,p=getPalette(state.brand);
+  for(var y=0;y<n;y++)for(var x=0;x<n;x++){
+    var idx=state.grid.cells[Math.floor(y/n*gh)*gw+Math.floor(x/n*gw)];
+    var px=ox+x*cell,py=oy+y*cell;
+    if(idx==null){ctx.fillStyle='#faf7f8';ctx.fillRect(px,py,cell,cell);continue;}
+    ctx.save();ctx.fillStyle=p[idx].hex;ctx.shadowColor='rgba(0,0,0,.12)';ctx.shadowBlur=2;
+    roundRect(ctx,px+.4,py+.4,cell-.8,cell-.8,3);ctx.fill();ctx.restore();
+  }
+  ctx.fillStyle='#3b3540';ctx.font='bold 15px -apple-system,"Microsoft YaHei",sans-serif';ctx.fillText('标准熨',220,40);
+  ctx.fillStyle='#7d7480';ctx.font='12px -apple-system,"Microsoft YaHei",sans-serif';
+  ctx.fillText('珠粒边缘融合，表面半平整',220,66);ctx.fillText('保留轻微颗粒感，最常用效果',220,88);
+  ctx.fillStyle='#ff6f80';ctx.font='bold 11px sans-serif';ctx.fillText('预览为模拟效果',220,130);
+}
+function renderBlueprint(){
+  var cv=$('blueprintCanvas'),w=state.grid.w,h=state.grid.h;
+  var cell=w<=29?26:(w<=58?17:12),mg=34;
+  cv.width=mg+w*cell+12;cv.height=mg+h*cell+12;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  var p=getPalette(state.brand);ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font=(w<=29?9:(w<=58?7:6))+'px -apple-system,"Microsoft YaHei",sans-serif';
+  for(var i=0;i<w;i++){ctx.fillStyle='#7d7480';ctx.fillText(String(i),mg+i*cell+cell/2,mg-10);ctx.fillText(String(i),mg-11,mg+i*cell+cell/2);}
+  for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+    var idx=state.grid.cells[y*w+x],px=mg+x*cell,py=mg+y*cell;
+    if(idx==null){ctx.fillStyle='#fafafa';ctx.fillRect(px,py,cell,cell);ctx.fillStyle='#ccc';if(state.showCodes)ctx.fillText('·',px+cell/2,py+cell/2);}
+    else{ctx.fillStyle=p[idx].hex;ctx.fillRect(px,py,cell,cell);if(state.showCodes){ctx.fillStyle=lum(p[idx].hex)<.55?'#fff':'#333';ctx.fillText(p[idx].code,px+cell/2,py+cell/2);}}
+    ctx.strokeStyle='#fff';ctx.lineWidth=.7;ctx.strokeRect(px+.35,py+.35,cell-.7,cell-.7);
+  }
+  ctx.strokeStyle='#3b3540';ctx.lineWidth=1.2;ctx.strokeRect(mg,mg,w*cell,h*cell);ctx.textAlign='start';
+}
+function boardConfig(){
+  if(state.mode==='standard')return{n:1,b:29,cols:1,rows:1,names:['整板'],offs:[[0,0]],cell:9};
+  if(state.mode==='hd')return{n:4,b:29,cols:2,rows:2,names:['左上','右上','左下','右下'],offs:[[0,0],[29,0],[0,29],[29,29]],cell:9};
+  var names=['左上','上中','右上','左中','正中','右中','左下','下中','右下'],offs=[];
+  for(var i=0;i<9;i++)offs.push([(i%3)*26,Math.floor(i/3)*26]);
+  return{n:9,b:26,cols:3,rows:3,names:names,offs:offs,cell:8};
+}
+function renderBoards(){
+  var cfg=boardConfig(),cv=$('boardCanvas'),bw=cfg.b*cfg.cell,gap=32;
+  cv.width=cfg.cols*bw+(cfg.cols+1)*gap;cv.height=cfg.rows*bw+(cfg.rows+1)*gap+6;
+  var ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);
+  var p=getPalette(state.brand);
+  for(var b=0;b<cfg.n;b++){
+    var ox=gap+(b%cfg.cols)*(bw+gap),oy=gap+Math.floor(b/cfg.cols)*(bw+gap)+6,off=cfg.offs[b];
+    ctx.fillStyle='#3b3540';ctx.font='bold 12px -apple-system,"Microsoft YaHei",sans-serif';
+    ctx.fillText('板 '+(b+1)+' · '+cfg.names[b]+'  (X '+off[0]+'-'+(off[0]+cfg.b-1)+', Y '+off[1]+'-'+(off[1]+cfg.b-1)+')',ox,oy-12);
+    for(var y=0;y<cfg.b;y++)for(var x=0;x<cfg.b;x++){
+      var gx=off[0]+x,gy=off[1]+y;
+      var idx=(gx<state.grid.w&&gy<state.grid.h)?state.grid.cells[gy*state.grid.w+gx]:null;
+      var px=ox+x*cfg.cell,py=oy+y*cfg.cell;
+      ctx.fillStyle=idx==null?'#fafafa':p[idx].hex;ctx.fillRect(px,py,cfg.cell,cfg.cell);
+      ctx.strokeStyle='rgba(0,0,0,.07)';ctx.lineWidth=.5;ctx.strokeRect(px+.25,py+.25,cfg.cell-.5,cfg.cell-.5);
+    }
+    ctx.strokeStyle='#3b3540';ctx.lineWidth=1;ctx.strokeRect(ox,oy,bw,bw);
+  }
+}
+function materialRows(){
+  var p=getPalette(state.brand),cnt={};
+  state.grid.cells.forEach(function(i){if(i!=null)cnt[i]=(cnt[i]||0)+1;});
+  return Object.keys(cnt).map(function(k){var c=p[+k];return [c.code,c.name,c.hex,cnt[k]];}).sort(function(a,b){return b[3]-a[3];});
+}
+function renderMaterials(){
+  var rows=materialRows(),total=rows.reduce(function(s,r){return s+r[3];},0);
+  $('materialSummary').textContent='共 '+total+' 颗 · '+rows.length+' 色 · '+labelBrand(state.brand);
+  $('materialTable').querySelector('tbody').innerHTML=rows.map(function(r){
+    return '<tr><td><span class="dot" style="background:'+r[2]+'"></span></td><td><strong>'+r[0]+'</strong></td><td>'+esc(r[1])+'</td><td>'+r[3]+'</td></tr>';
+  }).join('')+'<tr class="total"><td colspan="3">合计</td><td>'+total+'</td></tr>';
+}
+function renderAll(){if(!state.grid)return;renderPixel();renderIron();renderBlueprint();renderBoards();renderMaterials();}
+
+function buildSheet(){
+  var name=$('sheetName').value.trim()||'未命名拼豆图纸',note=$('sheetNote').value.trim();
+  var rows=materialRows(),total=rows.reduce(function(s,r){return s+r[3];},0);
+  var c=boardConfig();
+  $('printSheet').innerHTML=
+   '<div style="display:flex;justify-content:space-between;border-bottom:2px solid #3b3540;padding-bottom:9px">'+
+    '<div><h2 style="margin:0;font-size:21px">商家打板单</h2><div style="font-size:11px;color:#7d7480">PERLER BEAD PRODUCTION SHEET</div></div>'+
+    '<div style="font-size:11px;color:#7d7480">'+fmt(Date.now())+'</div></div>'+
+   '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin:14px 0;font-size:13px">'+
+    '<div><b>项目名称：</b>'+esc(name)+'</div><div><b>图纸尺寸：</b>'+state.grid.w+'×'+state.grid.h+' 格</div>'+
+    '<div><b>拼豆品牌：</b>'+esc(labelBrand(state.brand))+'</div><div><b>钉板：</b>'+c.n+' 块 '+c.b+'×'+c.b+'</div>'+
+    '<div><b>熨烫方式：</b>标准烫</div><div><b>珠子总量：</b>'+total+' 颗 / '+rows.length+' 色</div></div>'+
+   (note?'<div style="padding:9px;background:#fff8f6;border-radius:8px"><b>备注：</b>'+esc(note)+'</div>':'')+
+   '<h3 style="margin:16px 0 7px">一、钉板拆分图</h3><img src="'+$('boardCanvas').toDataURL('image/png')+'" style="width:100%;max-width:620px;border:1px solid #efe3e2;border-radius:8px">'+
+   '<h3 style="margin:16px 0 7px">二、带坐标施工图</h3><img src="'+$('blueprintCanvas').toDataURL('image/png')+'" style="width:100%;max-width:620px;border:1px solid #efe3e2;border-radius:8px">'+
+   '<h3 style="margin:16px 0 7px">三、材料清单</h3><table><thead><tr><th style="text-align:left">色号</th><th style="text-align:left">颜色</th><th style="text-align:left">HEX</th><th style="text-align:left">数量</th></tr></thead><tbody>'+
+   rows.map(function(r){return '<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+r[3]+'</td></tr>';}).join('')+'</tbody></table>'+
+   '<p style="color:#7d7480;font-size:10px;margin-top:14px">色号为工具内近似编号，实际配豆请以商家色卡为准；坐标从 0 开始。</p>';
+  toast('打板单已生成');
+}
+
+/* ========== 事件 ========== */
+function bind(){
+  $$('#genMode button').forEach(function(b){b.addEventListener('click',function(){
+    $$('#genMode button').forEach(function(x){x.classList.toggle('active',x===b);});
+    var g=b.dataset.gen;
+    $('textPanel').classList.toggle('hidden',g!=='text');
+    $('aiPanel').classList.toggle('hidden',g!=='ai');
+    $('imagePanel').classList.toggle('hidden',g!=='image');
+  });});
+  $$('#textPanel .examples button').forEach(function(b){b.addEventListener('click',function(){$('prompt').value=b.dataset.p;runText();});});
+  $$('#aiPanel .examples button').forEach(function(b){b.addEventListener('click',function(){$('aiPrompt').value=b.dataset.aip;runAI();});});
+  $('genTextBtn').addEventListener('click',runText);
+  $('prompt').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))runText();});
+  $('aiGenBtn').addEventListener('click',runAI);
+  $('aiPrompt').addEventListener('keydown',function(e){if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))runAI();});
+
+  $('imageInput').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];if(!f)return;
+    if(!/^image\//.test(f.type)){toast('请选择图片');return;}
+    if(f.size>12*1024*1024){toast('图片请勿超过 12MB');return;}
+    var r=new FileReader();r.onload=function(ev){
+      var im=new Image();im.onload=function(){state.image=im;$('sourceThumb').src=ev.target.result;$('sourceThumb').hidden=false;$('convertBtn').disabled=false;toast('照片已载入');};
+      im.src=ev.target.result;};r.readAsDataURL(f);
+  });
+  ['brightness','contrast','saturation'].forEach(function(id){$(id).addEventListener('input',function(){$(id+'Out').textContent=this.value;});});
+  $('convertBtn').addEventListener('click',convertImage);
+
+  $$('#modeGroup button').forEach(function(b){b.addEventListener('click',function(){
+    if(b.dataset.mode===state.mode)return;
+    if(hasDrawing()&&!confirm('切换版本会重新生成图纸，是否继续？'))return;
+    state.mode=b.dataset.mode;state.size=state.mode==='standard'?29:(state.mode==='hd'?58:78);
+    $$('#modeGroup button').forEach(function(x){x.classList.toggle('active',x===b);});
+    if(state.image)convertImage();
+    else generateFromText($('prompt').value||'笑脸',false);
+    toast('已切换为 '+state.size+'×'+state.size);
+  });});
+
+  $('brandSelect').addEventListener('change',function(e){
+    var old=getPalette(state.brand),nb=e.target.value,np=getPalette(nb),nr=np.map(function(c){return hexRgb(c.hex);});
+    state.grid.cells=state.grid.cells.map(function(i){if(i==null)return null;var c=hexRgb(old[i].hex);return nearest(c.r,c.g,c.b,nr);});
+    state.brand=nb;state.paletteRgb=nr;renderPalette($('colorSearch').value);renderAll();toast('已切换为 '+labelBrand(nb));
+  });
+  $('showCodes').addEventListener('change',function(){state.showCodes=this.checked;renderBlueprint();});
+  $('colorSearch').addEventListener('input',function(){renderPalette(this.value);});
+  $$('.tools [data-tool]').forEach(function(b){b.addEventListener('click',function(){state.tool=b.dataset.tool;$$('.tools [data-tool]').forEach(function(x){x.classList.toggle('active',x===b);});});});
+  $('brushSize').addEventListener('change',function(){state.brush=+this.value;});
+  $('undoBtn').addEventListener('click',undo);
+  $('clearBtn').addEventListener('click',function(){if(!hasDrawing())return;if(!confirm('确定清空图纸？'))return;pushUndo();state.grid.cells=new Array(state.grid.w*state.grid.h).fill(null);renderAll();});
+
+  bindEdit();
+  $('exportPixelBtn').addEventListener('click',function(){download($('pixelCanvas').toDataURL('image/png'),'拼豆像素图.png');});
+  $('exportBlueprintBtn').addEventListener('click',function(){download($('blueprintCanvas').toDataURL('image/png'),'拼豆施工图.png');});
+  $('exportBoardsBtn').addEventListener('click',function(){download($('boardCanvas').toDataURL('image/png'),'钉板拆分图.png');});
+  $('exportMaterialBtn').addEventListener('click',function(){
+    var lines=[['色号','颜色','HEX','数量'].map(csv).join(',')];
+    materialRows().forEach(function(r){lines.push(r.map(csv).join(','));});
+    var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+    download(URL.createObjectURL(blob),'拼豆材料清单.csv');setTimeout(function(){URL.revokeObjectURL(blob);},1500);
+  });
+  $$('.tabs button').forEach(function(b){b.addEventListener('click',function(){
+    $$('.tabs button').forEach(function(x){x.classList.toggle('active',x===b);});
+    $$('.body').forEach(function(x){x.classList.toggle('hidden',x.id!=='out-'+b.dataset.out);});
+  });});
+  $('buildSheetBtn').addEventListener('click',buildSheet);
+  $('printSheetBtn').addEventListener('click',function(){window.print();});
+}
+function runText(){
+  var text=$('prompt').value.trim();if(!text){toast('先写一句描述');return;}
+  $('genStatus').classList.remove('hidden');$('genTextBtn').disabled=true;
+  setTimeout(function(){generateFromText(text,true);$('genStatus').classList.add('hidden');$('genTextBtn').disabled=false;},620);
+}
+function setAIStatus(msg){var s=$('aiStatus');if(msg){s.textContent=msg;s.classList.remove('hidden');}else{s.classList.add('hidden');}}
+function runAI(){
+  var prompt=$('aiPrompt').value.trim();if(!prompt){toast('先写一句描述');return;}
+  $('aiGenBtn').disabled=true;setAIStatus('正在提交 AI 生成任务…');
+  fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:prompt})})
+    .then(function(r){return r.json().then(function(d){return{ok:r.ok,data:d};});})
+    .then(function(res){
+      if(!res.ok||!res.data.taskId)throw new Error(res.data.error||'提交失败');
+      setAIStatus('AI 正在绘制像素图，约需 30 秒…');
+      return pollAI(res.data.taskId,0);
+    })
+    .catch(function(e){
+      setAIStatus('');$('aiGenBtn').disabled=false;
+      toast('AI 生成失败：'+(e&&e.message?e.message:e));
+    });
+}
+function pollAI(taskId,n){
+  n=n||0;
+  if(n>60){setAIStatus('');$('aiGenBtn').disabled=false;toast('生成超时，请重试');return;}
+  return fetch('/api/result?taskId='+encodeURIComponent(taskId))
+    .then(function(r){return r.json();})
+    .then(function(d){
+      if(d.status==='succeeded'){
+        setAIStatus('生成完成，正在转成拼豆图纸…');
+        var im=new Image();
+        im.onload=function(){
+          state.image=im;
+          $('aiThumb').src=d.image;$('aiSource').classList.remove('hidden');
+          // AI 像素图建议关抖动，色块更干净
+          $('dither').checked=false;
+          convertImage();
+          $('sheetName').value='AI像素图';
+          setAIStatus('');$('aiGenBtn').disabled=false;
+          toast('AI 图纸已生成（'+state.size+'×'+state.size+'）');
+        };
+        im.onerror=function(){setAIStatus('');$('aiGenBtn').disabled=false;toast('图片加载失败');};
+        im.src=d.image;
+        return;
+      }
+      if(d.status==='failed')throw new Error(d.error||'生成失败');
+      setAIStatus('AI 正在绘制像素图…（'+Math.round(n*3)+' 秒）');
+      return new Promise(function(res){setTimeout(function(){res(pollAI(taskId,n+1));},3000);});
+    });
+}
+function bindEdit(){
+  var cv=$('pixelCanvas'),drawing=false;
+  function loc(e){var r=cv.getBoundingClientRect();var x=(e.clientX-r.left)/r.width*cv.width,y=(e.clientY-r.top)/r.height*cv.height;
+    var c=cv.width/state.grid.w,gx=Math.floor(x/c),gy=Math.floor(y/c);
+    if(gx<0||gy<0||gx>=state.grid.w||gy>=state.grid.h)return null;return{x:gx,y:gy};}
+  function apply(p,first){
+    if(!p)return;
+    if(state.tool==='picker'){var v=state.grid.cells[p.y*state.grid.w+p.x];if(v!=null){state.selected=v;state.tool='paint';$$('.tools [data-tool]').forEach(function(b){b.classList.toggle('active',b.dataset.tool==='paint');});renderPalette($('colorSearch').value);}return;}
+    if(first)pushUndo();
+    var r=Math.floor((state.brush-1)/2);
+    for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){
+      var x=p.x+dx,y=p.y+dy;if(x<0||y<0||x>=state.grid.w||y>=state.grid.h)continue;
+      state.grid.cells[y*state.grid.w+x]=state.tool==='eraser'?null:state.selected;
+    }
+    renderPixel();renderIron();renderBlueprint();renderBoards();renderMaterials();
+  }
+  cv.addEventListener('pointerdown',function(e){drawing=true;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);apply(loc(e),true);});
+  cv.addEventListener('pointermove',function(e){if(drawing)apply(loc(e),false);});
+  cv.addEventListener('pointerup',function(){drawing=false;});
+  cv.addEventListener('pointercancel',function(){drawing=false;});
+}
+
+/* ========== 启动 ========== */
+function init(){
+  state.paletteRgb=getPalette(state.brand).map(function(c){return hexRgb(c.hex);});
+  $('brandSelect').innerHTML=BRANDS.map(function(b){return '<option value="'+b.k+'">'+esc(b.l)+'</option>';}).join('');
+  bind();renderPalette();
+  generateFromText('一只金毛小狗正面微笑眼睛大',false);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body>
+</html>
